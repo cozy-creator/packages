@@ -846,7 +846,7 @@ _MODEL = "minimaxai/minimax-h3@1.0.0-rc.8"
 #: H3's text encoder is stock Qwen3-VL-32B-Instruct (its first 50 layers), its own slot: llmfan46's Heretic abliteration
 #: by default (Paul, 11-17: "use abliterated models wherever possible"), the one minimax-h3-image encodes with too. Stock
 #: is any H3 checkpoint: `model.text_encoder=minimaxai/minimax-h3@1.0.0-rc.8`.
-_TEXT_ENCODER = "llmfan46/qwen3-vl-32b-instruct-ultra-uncensored-heretic@0.1.0"
+_TEXT_ENCODER = "llmfan46/qwen3-vl-32b-instruct-ultra-uncensored-heretic@0.1.1"
 _TURBO_LORA = "alibaba-pai/minimax-h3-turbo-lora@1.0.1"
 _REGENERATE_LORA = "efficient-large-model/open-h3-regenerate-2k@0.1.0"
 _LATENT_UPSCALER = "lbh-123-ai/h3-latent-upscaler@0.1.2"
