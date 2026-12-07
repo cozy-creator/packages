@@ -168,7 +168,7 @@ _EDIT = "qwen/qwen-image-edit-2511@0.1.0"
 #: abliteration of it is the default (Paul, 11-17: "use abliterated models wherever possible"). 0.2.0 holds the
 #: encoder and its tokenizer alone (se-160: a release holds only its author's work); `QwenImageTextEncoder` builds only
 #: the encoder, so Qwen's own is any Qwen-Image checkpoint: `model.text_encoder=qwen/qwen-image-2512@0.1.1`.
-_TEXT_ENCODER = "coder3101/qwen2.5-vl-7b-instruct-heretic@0.2.0"
+_TEXT_ENCODER = "coder3101/qwen2.5-vl-7b-instruct-heretic@0.2.1"
 _DEFAULTS = {"model": _BASE, "edit_model": _EDIT, "text_encoder": _TEXT_ENCODER}
 _TURBO_DEFAULTS = {"model": _BASE, "edit_model": _EDIT, "text_encoder": _TEXT_ENCODER,
                    "turbo_lora": "lightx2v/qwen-image-2512-lightning-lora@0.1.0",
