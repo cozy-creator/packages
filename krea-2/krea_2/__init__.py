@@ -175,7 +175,7 @@ _TURBO_MODEL = "krea/krea-2-turbo@0.1.0"
 #: one part alone serves its slot: a transformer with its scheduler, a text encoder with its tokenizer.
 _KREA = ("transformer",)
 _TEXT = ("text_encoder",)
-_TEXT_ENCODER = "dreamfast/qwen3-vl-4b-heretic@0.1.0"
+_TEXT_ENCODER = "dreamfast/qwen3-vl-4b-heretic@0.1.2"
 _VAE = ("vae",)
 #: Each adapter's mirror on the Hub, by slot (`adapters.py`), its one component; each is built and fetched only
 #: when a request needs it.
