@@ -141,8 +141,8 @@ wheels = [
 
 [[package]]
 name = "cozy-runtime"
-version = "0.49.0.dev2420+g769c260f"
-source = { url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2420+g769c260f-py3-none-any.whl" }
+version = "0.49.0.dev2421+gb03a2a14"
+source = { url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2421+gb03a2a14-py3-none-any.whl" }
 dependencies = [
     { name = "msgspec" },
     { name = "numpy" },
@@ -152,7 +152,7 @@ dependencies = [
     { name = "tensorfs", version = "0.28.0.dev3591+gafd02923", source = { url = "https://github.com/cozy-creator/cozy-creator/releases/download/rc-0.28.0/tensorfs-0.28.0.dev3591+gafd02923-cp311-abi3-manylinux_2_28_x86_64.whl" }, marker = "platform_machine == 'x86_64' and sys_platform == 'linux'" },
 ]
 wheels = [
-    { url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2420+g769c260f-py3-none-any.whl", hash = "sha256:78fa905c5bdfa455a064cdc11fa5ca203182abf56e0b94e9c80f0fdc00e80cc1" },
+    { url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2421+gb03a2a14-py3-none-any.whl", hash = "sha256:009cfee84cf7d324726764984ff2b8faf66a132f3ca03a3e2aa5756fe0257fcf" },
 ]
 
 [package.optional-dependencies]
@@ -639,7 +639,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cozy-runtime", extras = ["media"], url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2420+g769c260f-py3-none-any.whl" },
+    { name = "cozy-runtime", extras = ["media"], url = "https://github.com/cozy-creator/cozy-runtime/releases/download/rc-0.28.0/cozy_runtime-0.49.0.dev2421+gb03a2a14-py3-none-any.whl" },
     { name = "diffusers", specifier = ">=0.40" },
     { name = "einops", specifier = ">=0.8" },
     { name = "msgspec", specifier = ">=0.19" },
