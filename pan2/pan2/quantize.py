@@ -35,3 +35,18 @@ INT8 = Recipe(
         output_precision="preserve",
     ),
 )
+
+
+#: The fp8 lane (`fp8.rowwise`), for cards with no int8 tensor cores (B300): the int8 lane's components and weights. One
+#: recipe per lane on the whole checkpoint, so a whole checkpoint's fp8 lane is fp8 throughout; a checkpoint of the encoder
+#: alone takes its fp8 lane as a cut of one (`cozy model upload <model>@<fp8>:text_encoder`).
+FP8 = Recipe(
+    lane="fp8",
+    model=Pan2,
+    plan=QuantizationPlan(
+        encoding="fp8.rowwise",
+        components=INT8.plan.components,
+        include=INT8.plan.include,
+        output_precision="preserve",
+    ),
+)

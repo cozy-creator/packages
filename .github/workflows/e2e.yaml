@@ -1,8 +1,9 @@
 name: e2e
 # CI v2 (tracker/design/ci-v2.md): cozy-creator's e2e suites, selected by what the change touches. Required for
-# merges into master and rc/*: it runs on the merge queue's group (merge_group), on the final PR + branch state;
-# on a pull request the called workflow skips its suites, which lets the PR be queued. The required check is
-# this job's `e2e / e2e`.
+# merges into master: it runs on the merge queue's group (merge_group), on the final PR + branch state; on a pull
+# request the called workflow skips its suites, which lets the PR be queued. The required check is this job's
+# `e2e / e2e`. An rc/* queue merges on `build` alone, and the RC is tested after (cozy-creator's rc-e2e.yaml reads
+# this RC; Paul, 11-12), so its groups run no suites here.
 on:
   pull_request:
   merge_group:
@@ -14,9 +15,60 @@ on:
         type: string
         default: ''
 jobs:
+  # cozy-creator's and cozy-runtime's lines beside this change (cl-1186), named by no hard-coded RC: the line it is on or goes into (an
+  # RC's `rc/<x>`, a patch release's `release/X.Y.Z` or its tag, a task branch's open PR's base, else the patch release it is cut
+  # from), else the open RC (one at a time, as OPEN.md names it: the newest `rc/*`), as for a merge into master; in each repo its
+  # own branch of that line, else the release a patch release patches, else its newest RC, else master.
+  siblings:
+    if: github.event_name != 'merge_group' || !startsWith(github.event.merge_group.base_ref, 'refs/heads/rc/')
+    runs-on: ubuntu-latest
+    outputs:
+      stack: ${{ steps.line.outputs.stack }}
+      runtime: ${{ steps.line.outputs.runtime }}
+    steps:
+      - id: line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.merge_group.base_ref || github.event.pull_request.base.ref || github.ref_name }}
+        run: |
+          is_line() { [[ $1 == rc/* ]] || [[ $1 =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+          line=${BASE#refs/heads/}
+          [[ $line =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] && line=release/${BASH_REMATCH[1]}
+          if ! is_line "$line" && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=${GITHUB_REPOSITORY%%/*}:$line&state=open" -q '.[0].base.ref // empty' 2>/dev/null) || pr=
+            if is_line "$pr"; then line=$pr
+            else
+              cut=
+              for b in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/release/" -q '.[].ref' 2>/dev/null | sed 's|^refs/heads/||' | grep -xE 'release/[0-9]+\.[0-9]+\.[0-9]+' | sort -rV | head -3); do
+                case $(gh api "repos/$GITHUB_REPOSITORY/compare/$b...$line" -q .status 2>/dev/null) in ahead | identical) cut=$b; break ;; esac
+              done
+              [ -z "$cut" ] || line=$cut
+            fi
+          fi
+          is_line "$line" || line=$(gh api repos/cozy-creator/cozy-creator/git/matching-refs/heads/rc/ -q '.[].ref' | sed 's|^refs/heads/||' | grep -xE 'rc/[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+          sibling() {
+            local names newest
+            [ -n "$line" ] || { echo master; return; }
+            if gh api "repos/$1/branches/$line" -q .name >/dev/null 2>&1; then echo "$line"; return; fi
+            if [[ $line == release/* ]]; then
+              names=$(gh api "repos/$1/git/matching-refs/heads/${line%.*}." -q '.[].ref' 2>/dev/null) || names=
+              newest=$(printf '%s\n' ${names//refs\/heads\//} "$line" | grep -xE 'release/[0-9]+\.[0-9]+\.[0-9]+' | sort -uV | awk -v at="$line" '$0 == at { exit } { print }' | tail -1)
+            else
+              newest=$(gh api "repos/$1/git/matching-refs/heads/rc/" -q '.[].ref' 2>/dev/null | sed 's|^refs/heads/||' | grep -xE 'rc/[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)
+            fi
+            echo "${newest:-master}"
+          }
+          stack=$(sibling cozy-creator/cozy-creator) runtime=$(sibling cozy-creator/cozy-runtime)
+          echo "### Siblings: cozy-creator $stack, cozy-runtime $runtime (the line: ${line:-none})" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "stack=$stack" >> "$GITHUB_OUTPUT"; echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
   e2e:
-    # The active RC's harness and candidates share the same interfaces.
-    uses: cozy-creator/cozy-creator/.github/workflows/e2e.yaml@2c26822f59051b0cb9b48f82c4bf615c0996b297
+    needs: siblings
+    if: github.event_name != 'merge_group' || !startsWith(github.event.merge_group.base_ref, 'refs/heads/rc/')
+    # The workflow is the open RC's branch, so it moves with the harness it runs (ci/, e2e/: fixtures, references), which is the
+    # line's own, as the stack and runtime are. Renamed to the next RC's at each cut; left behind, it fails once the old RC's
+    # branch is deleted at its release, never runs stale. xs-217: pinned at 11-11's f85096b9d6, it judged the RC's packages by
+    # fixtures and references the RC had replaced.
+    uses: cozy-creator/cozy-creator/.github/workflows/e2e.yaml@rc/0.28.0
     secrets:
       TENSORHUB_READ_KEY: ${{ secrets.TENSORHUB_READ_KEY }}
     with:
@@ -24,7 +76,7 @@ jobs:
       ref: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha || github.sha }}
       base: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
       select: ${{ inputs.select }}
-      creator_ref: 2c26822f59051b0cb9b48f82c4bf615c0996b297
-      stack_ref: rc/0.26.0
-      runtime_ref: rc/0.26.0
+      creator_ref: ${{ needs.siblings.outputs.stack }}
+      stack_ref: ${{ needs.siblings.outputs.stack }}
+      runtime_ref: ${{ needs.siblings.outputs.runtime }}
       packages_ref: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha || github.sha }}

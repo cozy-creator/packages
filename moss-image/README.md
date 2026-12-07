@@ -20,8 +20,9 @@ identity edit.
 **Control.** `control` takes maps of kind `pose` (a DWPose skeleton, colored bones on black), `depth` (near is white),
 `canny`, `lineart` or `sketch` (white lines on black), each `{image, kind, strength}`. The first with a strength above 0
 runs under thedeoxen's control LoRA of its kind (`thedeoxen/moss-image-<kind>-controlnet`, `sketch` their scribble
-one; built in, at the control's strength; `generate` and the Image tool are CPU roots whose GPU call is `text_to_image`,
-or `control` with the LoRA stacked). They are AI-Toolkit edit LoRAs, so the map, resized to the picture, is the one
+one, at the control's strength; `generate` and the Image tool are CPU roots whose GPU call is `text_to_image`, or
+`control` with the LoRA stacked). Each kind's LoRA, and the edit one, is a slot's default (`pose`, `depth`, `canny`,
+`lineart`, `sketch`, `edit_lora`), fetched only for a request that uses it, and a box's `models.<slot>` replaces it. They are AI-Toolkit edit LoRAs, so the map, resized to the picture, is the one
 reference (at t = 0, the image beside it at f = 0, the text before it), and Qwen3.5's vision tower reads it too
 (`Picture 1: ` before the prompt, at most 384² pixels), in both CFG branches. The picture is the map's size unless
 `aspect_ratio` or `megapixels` say otherwise, as in their workflows. 30 Euler steps at CFG 4, as their workflows; the
@@ -52,8 +53,9 @@ training base, runs with the same function: `model.model=moss-image-base@<releas
 **Text encoder.** MOSS-Image's encoder is stock Qwen3.5-9B, so it is its own slot, `text_encoder`, and `model` reads the
 DiT and the VAE. By default it is pottokao's Heretic abliteration of it, made for MOSS-Image
 (`pottokao/moss-image-text-encoder-heretic`: 32 of its tensors changed, 2/100 refusals against 100/100, KL 0.050); on four
-lettering seeds it drew text as well as stock on three and worse on one poster (se-160). Qwen's own is any MOSS-Image
-checkpoint: `model.text_encoder=openmoss-team/moss-image@0.1.1`.
+lettering seeds it drew text as well as stock on three and worse on one poster (se-160). Its 0.2.0 holds the encoder and
+its tokenizer alone, pottokao's work only, and the slot (`MossTextEncoder`) builds only the encoder, so Qwen's own is any
+MOSS-Image checkpoint: `model.text_encoder=openmoss-team/moss-image@0.1.1`.
 
 Write the request in a file, `request.yaml`:
 

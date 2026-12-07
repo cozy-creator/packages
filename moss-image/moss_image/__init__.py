@@ -9,7 +9,7 @@ import math
 from typing import Annotated, Literal
 
 import msgspec
-from cozy_runtime.author import Adjustments, App, Context, Lora, ModelChoice, Seed, Telemetry, call
+from cozy_runtime.author import Adjustments, App, Context, Lora, ModelChoice, Seed, Telemetry, Weights, call
 from cozy_runtime.fields import Advanced, AspectRatio, FileBound, Image, Prompt, Ratios
 from cozy_runtime.media import ImageFile
 from PIL import Image as PILImage
@@ -28,7 +28,7 @@ from cozy_runtime.image import (
 )
 
 from . import quantize as quantize  # its recipes
-from .model import MossImage
+from .model import MossImage, MossTextEncoder
 
 app = App()
 
@@ -37,7 +37,7 @@ SIZES = Sizes((0.25, 4.0), (256, 4096), 16, "MOSS-Image's 0.25-4 MP")
 STEPS, MOST_STEPS = 50, 200
 GUIDANCE = 3.0
 #: Moss-Image-Edit (chinoll/Moss-Image-Edit, rank 64 on every block linear), the LoRA a prompt mentioning pictures
-#: runs under: its caller stacks it on `model` (`edit`).
+#: runs under: the `edit_lora` slot's default, which its caller stacks on `model` (`edit`).
 EDIT_LORA = "chinoll/moss-image-edit@0.1.0"
 #: Moss-Image-Edit's workflows: 30 Euler steps at CFG 4 against an empty negative.
 EDIT_STEPS, EDIT_GUIDANCE = 30, 4.0
@@ -48,7 +48,7 @@ MAX_PICTURES = 4
 #: The control maps MOSS-Image reads (`control`).
 type Kinds = Literal["pose", "depth", "canny", "lineart", "sketch"]
 #: thedeoxen's control LoRAs for MOSS-Image SFT, one a kind, stacked on `model` at the control's strength: AI-Toolkit
-#: edit LoRAs, each trained alone with its map as the one reference.
+#: edit LoRAs, each trained alone with its map as the one reference. Each is the default of its kind's slot.
 CONTROL_LORAS: dict[str, str] = {
     "pose": "thedeoxen/moss-image-pose-controlnet@0.1.0",  # a DWPose skeleton: colored bones on black
     "depth": "thedeoxen/moss-image-depth-controlnet@0.1.0",  # near is white
@@ -105,10 +105,11 @@ def layout_prompt(prompt: str, regions: list[Region] | None, width: int, height:
 
 #: MOSS-Image's text encoder is stock Qwen3.5-9B, its own slot: pottokao's Heretic abliteration of it by default (Paul,
 #: 11-17: "use abliterated models wherever possible"), made for MOSS-Image. On se-160's four lettering seeds it drew text as
-#: well as stock on three and worse on one poster. Stock is `model.text_encoder=openmoss-team/moss-image@0.1.1`. `model`
-#: reads the DiT and the VAE.
+#: well as stock on three and worse on one poster. 0.2.0 holds the encoder and its tokenizer alone (se-160: a release holds
+#: only its author's work); `MossTextEncoder` builds only the encoder, so stock is any MOSS-Image checkpoint:
+#: `model.text_encoder=openmoss-team/moss-image@0.1.1`. `model` reads the DiT and the VAE.
 MOSS = "openmoss-team/moss-image@0.1.1"
-TEXT_ENCODER = "pottokao/moss-image-text-encoder-heretic@0.1.0"
+TEXT_ENCODER = "pottokao/moss-image-text-encoder-heretic@0.2.0"
 _DEFAULTS = {"model": MOSS, "text_encoder": TEXT_ENCODER}
 _COMPONENTS = {"model": ("transformer", "vae"), "text_encoder": ("text_encoder",)}
 
@@ -158,28 +159,44 @@ def reference(picture: PILImage.Image) -> PILImage.Image:
 _STEERS = 'request.control.exists(c, c.strength > 0 && c.kind in ["pose", "depth", "canny", "lineart", "sketch"])'
 _PICTURE = '.references.exists(r, r.type == "image")'
 _NO_PICTURE = '.references.all(r, r.type != "image")'
+#: Each LoRA slot, by the same rules: a kind's control LoRA with a steering map of that kind (over-fetched when an
+#: earlier map is the one read), the edit LoRA for an edit. A request may replace any of them (`models.<slot>`).
+_LORAS = {"edit_lora": EDIT_LORA, "pose": CONTROL_LORAS["pose"], "depth": CONTROL_LORAS["depth"],
+          "canny": CONTROL_LORAS["canny"], "lineart": CONTROL_LORAS["lineart"], "sketch": CONTROL_LORAS["sketch"]}
+_KIND = "request.control.exists(c, c.strength > 0 && c.kind == "
 _NEEDS = {"control": _STEERS, "edit": f"!({_STEERS}) && request.prompt{_PICTURE}",
-          "text_to_image": f"!({_STEERS}) && request.prompt{_NO_PICTURE}"}
+          "text_to_image": f"!({_STEERS}) && request.prompt{_NO_PICTURE}",
+          "edit_lora": f"!({_STEERS}) && request.prompt{_PICTURE}", "pose": f'{_KIND}"pose")', "depth": f'{_KIND}"depth")',
+          "canny": f'{_KIND}"canny")', "lineart": f'{_KIND}"lineart")', "sketch": f'{_KIND}"sketch")'}
 _BOX_NEEDS = {"control": _STEERS, "edit": f"!({_STEERS}) && request.instructions{_PICTURE}",
-              "text_to_image": f"!({_STEERS}) && request.instructions{_NO_PICTURE}"}
+              "text_to_image": f"!({_STEERS}) && request.instructions{_NO_PICTURE}",
+              "edit_lora": f"!({_STEERS}) && request.instructions{_PICTURE}", "pose": f'{_KIND}"pose")',
+              "depth": f'{_KIND}"depth")', "canny": f'{_KIND}"canny")', "lineart": f'{_KIND}"lineart")',
+              "sketch": f'{_KIND}"sketch")'}
 
 
-@app.entrypoint(needs=_NEEDS)
-async def generate(ctx: Context, payload: GenerateInput) -> ImageResult:
-    """MOSS-Image from the text (`text_to_image`); with a control map, `control` under its kind's adapter
-    (`CONTROL_LORAS`, at its strength); else with pictures mentioned, `edit` under Moss-Image-Edit (`EDIT_LORA`).
-    Each adapter is stacked on the model after any caller LoRA, and each is this request's GPU call, so the request's
-    model and LoRAs reach it."""
+@app.entrypoint(defaults=_LORAS, needs=_NEEDS)
+async def generate(ctx: Context, payload: GenerateInput, edit_lora: Weights, pose: Weights, depth: Weights,
+                   canny: Weights, lineart: Weights, sketch: Weights) -> ImageResult:  # fmt: skip
+    """MOSS-Image from the text (`text_to_image`); with a control map, `control` under its kind's LoRA slot (at the
+    map's strength); else with pictures mentioned, `edit` under the `edit_lora` slot (Moss-Image-Edit)."""
+    controls = {"pose": pose, "depth": depth, "canny": canny, "lineart": lineart, "sketch": sketch}
+    return await steered(payload, edit_lora, controls)
+
+
+async def steered(payload: GenerateInput, edit_lora: Weights, controls: dict[str, Weights]) -> ImageResult:
+    """`generate`'s call: each LoRA slot handed on by its ref, stacked on the model after any caller LoRA. Each call is
+    this request's GPU call, so the request's model and LoRAs reach it."""
     if maps := steering(payload):
-        lora = Lora(CONTROL_LORAS[maps[0].kind], maps[0].strength)
+        lora = Lora(controls[maps[0].kind].ref, maps[0].strength)
         return await call(control, payload, models={"model": ModelChoice(lora=(lora,))})
     if payload.prompt.references:
-        return await call(edit, payload, models={"model": ModelChoice(lora=(Lora(EDIT_LORA),))})
+        return await call(edit, payload, models={"model": ModelChoice(lora=(Lora(edit_lora.ref),))})
     return await call(text_to_image, payload)
 
 
 @app.entrypoint(defaults=_DEFAULTS, components=_COMPONENTS, memoize=True, private=True)
-def text_to_image(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossImage, tel: Telemetry,
+def text_to_image(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry,
                   adj: Adjustments) -> ImageResult:
     """MOSS-Image SFT, 50 Euler steps at CFG 3, with `regions` laid out as upstream's layout JSON.
 
@@ -209,7 +226,7 @@ def text_to_image(ctx: Context, payload: GenerateInput, model: MossImage, text_e
 
 
 @app.entrypoint(defaults=_DEFAULTS, components=_COMPONENTS, memoize=True, private=True)
-def control(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossImage, tel: Telemetry,
+def control(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry,
             adj: Adjustments) -> ImageResult:
     """`generate` under its first control map, the kind's adapter stacked on `model` by its caller (thedeoxen's
     workflows, ComfyUI's `ai-toolkit` edit format): the map at the picture's size is the one noise-free reference at
@@ -254,7 +271,7 @@ def control(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder
 
 
 @app.entrypoint(defaults=_DEFAULTS, components=_COMPONENTS, memoize=True, private=True)
-def edit(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossImage, tel: Telemetry,
+def edit(ctx: Context, payload: GenerateInput, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry,
          adj: Adjustments) -> ImageResult:
     """`generate` with pictures, Moss-Image-Edit stacked on `model` by its caller: each picture a noise-free
     reference at t = 0 (`MossImage.denoise`'s `references`), 30 Euler steps at CFG 4 against an empty negative that
@@ -302,13 +319,15 @@ class ImageBox(msgspec.Struct, kw_only=True):
     control: list[Control[Literal["pose", "depth", "canny", "lineart", "sketch"]]] = msgspec.field(default_factory=list)
 
 
-@app.tool(label="Image", named="image", needs=_BOX_NEEDS)
-async def image(ctx: Context, payload: ImageBox) -> ImageResult:
+@app.tool(label="Image", named="image", defaults=_LORAS, needs=_BOX_NEEDS)
+async def image(ctx: Context, payload: ImageBox, edit_lora: Weights, pose: Weights, depth: Weights, canny: Weights,
+                lineart: Weights, sketch: Weights) -> ImageResult:  # fmt: skip
     """MOSS-Image on a canvas: `generate` from the box, steered by its first control map when it has one, else an
     edit of its pictures when it mentions any."""
     request = GenerateInput(prompt=payload.instructions, aspect_ratio=payload.aspect_ratio, megapixels=payload.megapixels,
                             seed=payload.seed, negative_prompt=payload.negative_prompt, control=payload.control)  # fmt: skip
-    return await generate(ctx, request)
+    controls = {"pose": pose, "depth": depth, "canny": canny, "lineart": lineart, "sketch": sketch}
+    return await steered(request, edit_lora, controls)
 
 
 #: What MOSS-Image is told of a picture it upscales.
@@ -326,7 +345,7 @@ class UpscaleInput(msgspec.Struct, kw_only=True):
 
 
 @app.tool(label="Upscale", named="image", defaults=_DEFAULTS, components=_COMPONENTS, memoize=True)
-def upscale(ctx: Context, payload: UpscaleInput, model: MossImage, text_encoder: MossImage, tel: Telemetry,
+def upscale(ctx: Context, payload: UpscaleInput, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry,
             adj: Adjustments) -> ImageResult:
     """The picture larger: `remake` at the size asked, from `UPSCALE_PROMPT` (50-step schedule, CFG 3)."""
     with tel.stage("reading picture"):
@@ -356,7 +375,7 @@ class ImageToImageInput(msgspec.Struct, kw_only=True):
 
 
 @app.entrypoint(defaults=_DEFAULTS, components=_COMPONENTS, memoize=True)
-def image_to_image(ctx: Context, payload: ImageToImageInput, model: MossImage, text_encoder: MossImage, tel: Telemetry,
+def image_to_image(ctx: Context, payload: ImageToImageInput, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry,
                    adj: Adjustments) -> ImageResult:
     """The picture remade from the prompt (`remake`): 50 Euler steps at CFG 3, those above `strength` skipped."""
     with tel.stage("reading picture"):
@@ -370,7 +389,7 @@ def image_to_image(ctx: Context, payload: ImageToImageInput, model: MossImage, t
                   height=height, steps=steps, guidance=guidance, seed=seed, denoise=payload.strength)  # fmt: skip
 
 
-def remake(ctx: Context, model: MossImage, text_encoder: MossImage, tel: Telemetry, picture: PILImage.Image, prompt: str,
+def remake(ctx: Context, model: MossImage, text_encoder: MossTextEncoder, tel: Telemetry, picture: PILImage.Image, prompt: str,
            negative_prompt: str, *, width: int, height: int, steps: int, guidance: float, seed: int,
            strength: float = 1.0, denoise: float | None = None) -> ImageResult:
     """Image-to-image: the picture Lanczos to `width` x `height`, encoded, noised to the sigma `strength` (or the

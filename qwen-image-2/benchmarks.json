@@ -14,12 +14,254 @@
     "function": "generate",
     "gpu": "NVIDIA GeForce RTX 4090",
     "gpus": 1,
+    "lane": "int8",
     "request": {
       "refs": 0,
       "megapixels": 4.0
     },
     "warm_ms": 42100,
     "note": "release-gate 43013605532 (0.24.0)"
+  },
+  {
+    "function": "generate",
+    "request": {
+      "refs": 0,
+      "megapixels": 1.04,
+      "steps": 40
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 20972,
+    "cold_ms": 33917,
+    "step1_ms": 630,
+    "steady_step_ms": 165,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24409997312,
+    "peak_host_bytes": 27079020544,
+    "ran_on": {
+      "cozy": "0.27.0-dev+gf6c0a78a",
+      "runtime": "0.48.0.dev2346+g051d106f"
+    },
+    "note": "pod-session 44407668658 cap-sweep/small-a: cold PRO-54, warm PRO-55; small: 1 MP (its default is 2 MP), prompt upsampling on as the box; gemm cozy.int8-convrot256.native-leaf/1"
+  },
+  {
+    "function": "generate_turbo",
+    "request": {
+      "refs": 0,
+      "megapixels": 1.04,
+      "steps": 4
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 20995,
+    "cold_ms": 29484,
+    "step1_ms": 2651,
+    "steady_step_ms": 161,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24405737472,
+    "peak_host_bytes": 25907294208,
+    "ran_on": {
+      "cozy": "0.27.0-dev+gf6c0a78a",
+      "runtime": "0.48.0.dev2346+g051d106f"
+    },
+    "note": "pod-session 44407668658 cap-sweep/small-a: cold PRO-56, warm PRO-57; small: 1 MP (default 2 MP), upsampling on; gemm cozy.int8-convrot256.native-leaf/1"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 9
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 20600,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 9-word prompt: warm, seeds 1 and 2, 17.4 and 23.8 s; the rewrite 14.4 and 20.8 s"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 16
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 24300,
+    "cold_ms": 48879,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 16-word prompt: warm, seeds 1 and 2, 22.8 and 25.8 s; the rewrite 19.9 and 22.8 s; cold 48.9 s, seed 100"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 32
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 23650,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 32-word prompt: warm, seeds 1 and 2, 22.6 and 24.7 s; the rewrite 19.6 and 21.7 s"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 51
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 31750,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 51-word prompt: warm, seeds 1 and 2, 29.1 and 34.4 s; the rewrite 26.0 and 31.4 s"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 84
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 39400,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 84-word prompt: warm, seeds 1 and 2, 42.4 and 36.4 s; the rewrite 39.2 and 33.3 s"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 130
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 36850,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 130-word prompt: warm, seeds 1 and 2, 37.1 and 36.6 s; the rewrite 34.0 and 33.4 s"
+  },
+  {
+    "function": "image",
+    "request": {
+      "refs": 0,
+      "megapixels": 2,
+      "steps": 4,
+      "prompt_upsampling": 1,
+      "prompt_words": 210
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 45950,
+    "step1_ms": 658,
+    "steady_step_ms": 386,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24441389056,
+    "ran_on": {
+      "cozy": "0.28.0-dev+g0f9d2f6f",
+      "runtime": "0.49.0.dev2381+gd4111cd6"
+    },
+    "note": "pod-session 44608538550 (#1063), the box's defaults, a 210-word prompt: warm, seeds 1 and 2, 43.4 and 48.5 s; the rewrite 40.4 and 45.3 s"
+  },
+  {
+    "function": "upscale",
+    "request": {
+      "refs": 0,
+      "megapixels": 2.07,
+      "steps": 20
+    },
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpus": 1,
+    "lane": "int8",
+    "warm_ms": 11184,
+    "cold_ms": 25083,
+    "step1_ms": 1495,
+    "steady_step_ms": 471,
+    "vram_bytes": 25757220864,
+    "budget_bytes": null,
+    "peak_device_bytes": 24409931776,
+    "peak_host_bytes": 24686166016,
+    "ran_on": {
+      "cozy": "0.27.0-dev+gf6c0a78a",
+      "runtime": "0.48.0.dev2346+g051d106f"
+    },
+    "note": "pod-session 44407668658 cap-sweep/small-a: cold PRO-60, warm PRO-61; small: a 1 MP picture to 2 MP, its smallest offered size; gemm cozy.int8-convrot256.native-leaf/1"
   },
   {
     "function": "generate",

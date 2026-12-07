@@ -13,9 +13,9 @@ from cozy_runtime.image import Guidance, ImageRequest, ImageResult, NegativeProm
 from cozy_runtime.media import ImageFile
 from PIL import Image as PILImage
 
-from .model import Fibo2
+from .model import Fibo2, Fibo2TextEncoder
 from . import quantize as quantize  # its recipes
-from .upsampler import Captioner
+from .upsampler import EDIT_FIELDS, FIELDS, Captioner, clean
 
 app = App()
 
@@ -81,11 +81,12 @@ def _json_object(prompt: str) -> dict[str, object] | None:
 
 def _caption(
     prompt: str, images: list[PILImage.Image], upsample: bool, upsampler: Captioner, edit_upsampler: Captioner,
-    adj: Adjustments,
+    seed: int, adj: Adjustments,
 ) -> str:
     """The prompt Fibo 2.0 reads. A JSON object is already structured; otherwise Bria's VLMs write
-    one: `FIBO-vlm` from a prompt, `FIBO-edit-vlm` from a request and its one image. Several images
-    take the instruction as typed, a form Fibo 2.0 was also trained on."""
+    one from the render's `seed`: `FIBO-vlm` from a prompt, `FIBO-edit-vlm` from a request and its one
+    image, each cleaned as Bria's blocks clean it. Several images take the instruction as typed, a form
+    Fibo 2.0 was also trained on."""
     structured = _json_object(prompt)
     if structured is not None:
         if images and "edit_instruction" not in structured:
@@ -101,15 +102,12 @@ def _caption(
         return prompt
     try:
         if not images:
-            return upsampler.caption(prompt, None)
-        caption = json.loads(edit_upsampler.caption(prompt, images[0]))
+            return clean(json.loads(upsampler.caption(prompt, None, seed)), FIELDS, strings_as_json=False)
+        caption = json.loads(edit_upsampler.caption(prompt, images[0], seed))
     except UnsupportedInput as failed:
         adj.warn("prompt_upsampling", f"{failed.message}; the prompt goes as typed")
         return prompt
-    # FIBO-edit-vlm restates the request as `reworded_prompt`, which Bria's cleaning drops; Fibo 2.0
-    # reads the request as `edit_instruction`.
-    caption["edit_instruction"] = caption.pop("reworded_prompt", None) or caption.get("edit_instruction") or prompt
-    return json.dumps(caption, separators=(",", ":"), ensure_ascii=False)
+    return clean(caption, EDIT_FIELDS, strings_as_json=True)
 
 
 def _generate(
@@ -117,7 +115,7 @@ def _generate(
     function: str,
     payload: TurboInput,
     model: Fibo2,
-    text_encoder: Fibo2,
+    text_encoder: Fibo2TextEncoder,
     upsampler: Captioner,
     edit_upsampler: Captioner,
     tel: Telemetry,
@@ -137,12 +135,13 @@ def _generate(
     width, height = payload.size(adj, images[0].size if images else None, SIZES, megapixels=1.0)
     upsample = True if payload.prompt_upsampling is None else payload.prompt_upsampling
     with tel.stage("upsampling prompt"):
-        caption = _caption(prompt, images, upsample, upsampler, edit_upsampler, adj)
+        caption = _caption(prompt, images, upsample, upsampler, edit_upsampler, seed, adj)
     if caption != prompt:
         tel.log("upsampled prompt", caption=caption[:2000])
     ctx.raise_if_cancelled()
     with tel.stage("encoding prompt"):
-        encoded = text_encoder.encode(caption, images, width=width, height=height, guidance=guidance, negative=negative)
+        encoded = text_encoder.encode(caption, images, width=width, height=height, guidance=guidance, negative=negative,
+                                      fonts=model.fonts)
     latents = []
     if images:
         with tel.stage("encoding reference images"):
@@ -160,13 +159,15 @@ def _generate(
     return ImageResult(asset, image.width, image.height, seed, caption)
 
 
-#: `model` (and `full`) read the DiT and the VAE; `text_encoder` is its own slot. Fibo 2.0's encoder is stock
-#: Qwen3-VL-4B-Instruct, so DreamFast's Heretic abliteration is the default (Paul, 11-17: "use abliterated models
-#: wherever possible"), the same weights as krea-2's and flux.3-klein's; Bria's own is any Fibo 2.0 checkpoint
+#: `model` (and `full`) read the DiT and the VAE, and hold the fonts the caption's text images are drawn in;
+#: `text_encoder` is its own slot. Fibo 2.0's encoder is stock Qwen3-VL-4B-Instruct, so DreamFast's Heretic
+#: abliteration is the default (Paul, 11-17: "use abliterated models wherever possible"), the same weights as krea-2's
+#: and flux.3-klein's. 0.2.0 holds the encoder and its processor alone (se-160: a release holds only its author's
+#: work); `Fibo2TextEncoder` builds only the encoder, so Bria's own is any Fibo 2.0 checkpoint
 #: (`model.text_encoder=briaai/fibo-2-dev@0.1.1`).
 _MODEL = ("transformer", "vae")
 _TEXT = ("text_encoder",)
-_TEXT_ENCODER = "dreamfast/qwen3-vl-4b-heretic-fibo@0.1.0"
+_TEXT_ENCODER = "dreamfast/qwen3-vl-4b-heretic-fibo@0.2.0"
 _DEV = "briaai/fibo-2-dev@0.1.1"
 _TURBO = "briaai/fibo-2-edit-turbo@0.2.0"
 _VLM = "briaai/fibo-vlm@0.1.0"
@@ -185,7 +186,7 @@ _NEEDS = {"upsampler": f"request.prompt_upsampling != false && request.prompt{_N
 # parameters are in name order: Runtime refuses a binding set whose paths are not sorted.
 @app.entrypoint(defaults={"model": _DEV, "text_encoder": _TEXT_ENCODER, "upsampler": _VLM, "edit_upsampler": _EDIT_VLM},
                 components=_COMPONENTS, needs=_NEEDS, memoize=True)
-def generate(ctx: Context, payload: GenerateInput, edit_upsampler: Captioner, model: Fibo2, text_encoder: Fibo2,
+def generate(ctx: Context, payload: GenerateInput, edit_upsampler: Captioner, model: Fibo2, text_encoder: Fibo2TextEncoder,
              upsampler: Captioner, tel: Telemetry, adj: Adjustments) -> ImageResult:
     """Fibo 2.0 Dev, 50 steps with CFG 5: text to image, or an edit of up to four ordered pictures."""
     return _generate(ctx, "generate", payload, model, text_encoder, upsampler, edit_upsampler, tel, adj)
@@ -193,7 +194,7 @@ def generate(ctx: Context, payload: GenerateInput, edit_upsampler: Captioner, mo
 
 @app.entrypoint(defaults={"model": _TURBO, "text_encoder": _TEXT_ENCODER, "upsampler": _VLM,
                           "edit_upsampler": _EDIT_VLM}, components=_COMPONENTS, needs=_NEEDS, memoize=True)
-def generate_turbo(ctx: Context, payload: TurboInput, edit_upsampler: Captioner, model: Fibo2, text_encoder: Fibo2,
+def generate_turbo(ctx: Context, payload: TurboInput, edit_upsampler: Captioner, model: Fibo2, text_encoder: Fibo2TextEncoder,
                    upsampler: Captioner, tel: Telemetry, adj: Adjustments) -> ImageResult:
     """Fibo 2.0 Edit Turbo, 4 steps without guidance: text to image, or an edit of up to four ordered pictures."""
     return _generate(ctx, "generate_turbo", payload, model, text_encoder, upsampler, edit_upsampler, tel, adj)
@@ -225,7 +226,7 @@ _BOX_NEEDS = {"full": "!request.turbo", "model": "request.turbo",
           components={"model": _MODEL, "full": _MODEL, "text_encoder": _TEXT, "upsampler": ("model",),
                       "edit_upsampler": ("model",)},
           needs=_BOX_NEEDS, memoize=True)
-def image(ctx: Context, payload: ImageBox, edit_upsampler: Captioner, full: Fibo2, model: Fibo2, text_encoder: Fibo2,
+def image(ctx: Context, payload: ImageBox, edit_upsampler: Captioner, full: Fibo2, model: Fibo2, text_encoder: Fibo2TextEncoder,
           upsampler: Captioner, tel: Telemetry, adj: Adjustments) -> ImageResult:
     """Fibo 2.0 on a canvas: Edit Turbo, or Dev."""
     kind, function, dit = (TurboInput, "generate_turbo", model) if payload.turbo else (GenerateInput, "generate", full)

@@ -82,7 +82,7 @@ def _generate(ctx: Context, payload: TurboInput, model: Flux2, turbo: Flux2Turbo
             guidance=guidance, cfg=cfg)
     if payload.prompt_upsampling:
         with tel.stage("upsampling prompt"):
-            caption = upsampler.upsample(prompt, images)
+            caption = upsampler.upsample(prompt, images, seed)
         if caption:
             prompt = caption
         else:
@@ -118,7 +118,7 @@ _TURBO = "fal/flux-2-dev-turbo@0.2.0"
 #: `prompt_upsampling` is on: llmfan46's Heretic abliteration of it by default (Paul, 11-17: "use abliterated models
 #: wherever possible"), composed on [dev]; BFL's own is `model.upsampler=black-forest-labs/flux-2-dev@0.1.0`. The
 #: Turbo LoRA only with [dev].
-_UPSAMPLER = "llmfan46/mistral-small-3.2-24b-instruct-2506-ultra-uncensored-heretic@0.1.0"
+_UPSAMPLER = "llmfan46/mistral-small-3.2-24b-instruct-2506-ultra-uncensored-heretic@0.1.1"
 _COMPONENTS = {"model": ("transformer", "text_encoder", "vae"), "upsampler": ("text_encoder",)}
 _TURBO_COMPONENTS = {"model": ("transformer", "text_encoder", "vae"), "upsampler": ("text_encoder",),
                      "turbo_lora": ("transformer",)}
