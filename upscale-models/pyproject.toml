@@ -1,6 +1,6 @@
 [project]
 name = "upscale-models"
-version = "0.1.0rc1"
+version = "0.1.0"
 description = "Dedicated upscale networks (spandrel's architectures) for pictures"
 requires-python = ">=3.12"
 dependencies = [
