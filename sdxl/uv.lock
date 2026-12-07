@@ -182,7 +182,7 @@ wheels = [
 
 [[package]]
 name = "cozy-runtime"
-version = "0.48.0"
+version = "0.49.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "msgspec" },
@@ -191,12 +191,12 @@ dependencies = [
     { name = "pillow" },
     { name = "tensorfs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/dd/25/9499f020aaa98b97a8cf2f836fd89f8571ea9782555d257a7752a2ca6cb1/cozy_runtime-0.48.0.tar.gz", hash = "sha256:efb4becb91fcdba56171cd86fe362b18d3c66f8e4e290d61a172d005c7a2a90a", size = 2986465, upload-time = "2026-11-19T11:01:33.918Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/1a/e48be5afd65ae2a8e82d293ac27335606de34281d19f596848503ac456d1/cozy_runtime-0.49.0.tar.gz", hash = "sha256:f83e742290bd609420e3b0303a9a9a793599af2d8b98ee27b25326d528ff32f2", size = 3309501, upload-time = "2026-12-07T20:54:31.747Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/25/a2/538e793fc7b30ec5866f1bdbeb5a2afbbcb35351a89d964faca71cc7e67b/cozy_runtime-0.48.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:7c12d236f4434591d0ae6b163944ff2eebfce9fc78c3c8d288f482e5b9d36208", size = 36734501, upload-time = "2026-11-19T11:01:06.782Z" },
-    { url = "https://files.pythonhosted.org/packages/7e/85/be72ab38fc9c442b0dbba067cfc501cbcc9bb918862011b58d485f3f84fb/cozy_runtime-0.48.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:d898d05c34077cb388319c462324269015c060c43b5513e33f6ea9b6cad64434", size = 40871218, upload-time = "2026-11-19T11:01:13.312Z" },
-    { url = "https://files.pythonhosted.org/packages/8d/3e/a48e62dd97db7246a10fb185b1feb0a3f736ed0eb091bc1666df152c1fdf/cozy_runtime-0.48.0-cp312-abi3-win_amd64.whl", hash = "sha256:8afcd8839fa0b5e97d8fbcdab50a4b78f4694670efe31ba7774e8b969ae0d19d", size = 23983983, upload-time = "2026-11-19T11:01:16.071Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/4f/102ec628d82e55eb393459f69c6b5b5bbf254c9e467b9b2d30fb631aabc3/cozy_runtime-0.48.0-py3-none-any.whl", hash = "sha256:6aac01262aa9be96ab44133089c7bf3b386f4f7430326308a6e20156b243ba38", size = 2578328, upload-time = "2026-11-19T11:01:32.308Z" },
+    { url = "https://files.pythonhosted.org/packages/df/18/d18c905466e60ad6a54b7898e9174e47dfa9c31e97bb4caeeeaca451ea5e/cozy_runtime-0.49.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:cc66a52a9acad0fbaa45fbcc89a8dfa95928397b4699d8de8bbf582f59d3c06d", size = 69602014, upload-time = "2026-12-07T20:54:18.443Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/88/5cde13df3badf4f27da535c224cc226d317c8190c8088e9af2fccedbe273/cozy_runtime-0.49.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:6d2248a28c9926a3db6cb835a2aa602aca96ea84a5149a0a351ef16b5797da46", size = 73664279, upload-time = "2026-12-07T20:54:23.383Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/c3/335a47196d877e2b5c3b8b0e466bd7cc18ee3851ad34bc2bcde6947cfd72/cozy_runtime-0.49.0-cp312-abi3-win_amd64.whl", hash = "sha256:20b81271534d90ce73b4678042f8c4534856e5117b705618bd0bd68c6ed3defc", size = 45725842, upload-time = "2026-12-07T20:54:27.404Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/73/d9d9665eeda7d8f9cd8555369791fe269190c5162eb5d2d9bda0c1d51d2d/cozy_runtime-0.49.0-py3-none-any.whl", hash = "sha256:f658c3ee58889b15551dd2e46643ca5dc7182fa158f6179f8467c4a507cdfc8d", size = 2721890, upload-time = "2026-12-07T20:54:29.737Z" },
 ]
 
 [package.optional-dependencies]
@@ -767,7 +767,7 @@ wheels = [
 
 [[package]]
 name = "sdxl"
-version = "0.16.0rc1"
+version = "0.16.0"
 source = { editable = "." }
 dependencies = [
     { name = "cozy-runtime", extra = ["adapters", "media"] },
@@ -827,14 +827,14 @@ wheels = [
 
 [[package]]
 name = "tensorfs"
-version = "0.27.0"
+version = "0.28.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b0/77/351bed4c5ab702c668e2233432dc5fb0744775cdedc9d8ec32efccf49f3f/tensorfs-0.27.0.tar.gz", hash = "sha256:41646f657ddf6345152f36bba5a07c3c67e73ff4af93e99943fbff40b8005165", size = 3253582, upload-time = "2026-11-19T10:59:03.234Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/48/fe11eab1eae3fad2b9b7b21ef79cbbee2a8954098e3dd82b84467059dd32/tensorfs-0.28.0.tar.gz", hash = "sha256:f3975785bf8a5515f8cd5bfbabf93afc780c195e9a9e8a60501a8664228f28ed", size = 3329114, upload-time = "2026-12-07T20:52:37.714Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/4a/1d470ece5712d40e93cd6ec444ad7307fb46a76017d6d33722ed7a851b73/tensorfs-0.27.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:1e2cf0531ee7cfe09fa5cbe9aa776fc8cde37662de223cae80df424e8a05b67c", size = 15967483, upload-time = "2026-11-19T10:58:51.957Z" },
-    { url = "https://files.pythonhosted.org/packages/b8/23/ed31f95dc11935e44c9170cff7da497397c8f3c8aa8683843465b67ef60d/tensorfs-0.27.0-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:2ce7378aa93e200f601e370e711de0245b630f6ab115389d250a18ea1e92f698", size = 21051495, upload-time = "2026-11-19T10:58:54.206Z" },
-    { url = "https://files.pythonhosted.org/packages/74/5d/e0630cd5565c46d8d6aaa2dbf6ab73b8123459ceb97a73abcdb461e6f750/tensorfs-0.27.0-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:91bc4f5b6819bd93ebb4c0cbc4b4f7546997e2a37758184e15e844f9c756f2df", size = 22494254, upload-time = "2026-11-19T10:58:56.466Z" },
-    { url = "https://files.pythonhosted.org/packages/af/e5/8f6e25137244a1bd518ffa123944985f918a5a17711dd242fed7392d3bed/tensorfs-0.27.0-cp311-abi3-win_amd64.whl", hash = "sha256:1e34c071b4e179cb895c9c554b82a9889032657e36695e2ea562f79dac1052ed", size = 19126327, upload-time = "2026-11-19T10:58:58.872Z" },
+    { url = "https://files.pythonhosted.org/packages/42/60/1bf7607f9bb6837da22a0ed6c88caf5d304e2e0cf3a31e467a0fd9939040/tensorfs-0.28.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:536a937dec167150c47ed318a7b243a1b16857251cb523908acc95b4b3828abf", size = 16182776, upload-time = "2026-12-07T20:52:24.042Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/91/3f688944da949c2705468640355a696bab5645586687f2bb7ce5b6d99077/tensorfs-0.28.0-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:321029830bb3ad9b00b1fa9cdc997c0c1f7b1ff7a58d3285b513034f96e3e969", size = 21264516, upload-time = "2026-12-07T20:52:26.816Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/2c/c41ab83023aafdcd038bdc61fad782de7e24609548b96b292b3571a376fb/tensorfs-0.28.0-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:182cf6019578765cdb680c39b2b799162934dce4a96acfb98257623313c0a3e0", size = 22730562, upload-time = "2026-12-07T20:52:29.695Z" },
+    { url = "https://files.pythonhosted.org/packages/35/3e/052c3e06c5bc406be88ba9c60fd475050a39e7cba2addebed75ee4b71457/tensorfs-0.28.0-cp311-abi3-win_amd64.whl", hash = "sha256:43f4a3e77701f08b6d74025b985ab1aee7d1718360e953ba77284f34c7394a87", size = 19408705, upload-time = "2026-12-07T20:52:32.703Z" },
 ]
 
 [[package]]
